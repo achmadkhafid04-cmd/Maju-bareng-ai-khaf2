@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physicist AI</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css" integrity="sha384-sN1MATC9LqBYRfsIW2lGjKvM6cE/MfLpLrxI3GgLwAkQGSLt2Kj+cIsf/qT6V0Ew" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js" integrity="sha384-hIoebJ1L+vS2UAOOUuS/9zTENyvGjQNmKplmX4fsIe9aIqM1SdtprEfooDFlLqDV" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js" integrity="sha384-4wFqLmdrsDScxatOQFL0/RTMpsnBua/rwblGfuTqNcNoYmR0FRgYyptA/vvtqgks" crossorigin="anonymous"></script>
+
+    <style>
+        
+        :root {
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --color-bg: #F9FAFB;
+            --color-text: #1F2937;
+            --color-primary: #3B82F6; 
+            --color-user-bubble: #E5E7EB;
+            --color-ai-bubble: #FFFFFF;
+            --border-radius: 12px;
+            --container-width: 800px;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: var(--container-width);
+            height: 90vh;
+            background-color: #FFFFFF;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.07);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #E5E7EB;
+            background-color: #FFF;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        #chat-window {
+            flex-grow: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chat-bubble {
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--border-radius);
+            max-width: 75%;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            word-wrap: break-word; 
+        }
+
+        .user-bubble {
+            background-color: var(--color-user-bubble);
+            color: #374151;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-bubble {
+            background-color: var(--color-ai-bubble);
+            border: 1px solid #E5E7EB;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .ai-bubble .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        /* Bubble untuk "loading" */
+        .loading-bubble {
+            align-self: flex-start;
+            color: #6B7280;
+            font-style: italic;
+        }
+
+        #input-area {
+            display: flex;
+            padding: 1.5rem;
+            border-top: 1px solid #E5E7EB;
+            gap: 0.75rem;
+        }
+
+        #input-area input[type="text"] {
+            flex-grow: 1;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-family: var(--font-main);
+            font-size: 1rem;
+        }
+
+        #input-area input[type="text"]:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        #input-area button {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0 1rem;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #input-area button:hover {
+            background-color: #2563EB;
+        }
+        
+        /* Tombol tersembunyi untuk upload file */
+        #file-input {
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <h1>Physicist AI ⚛️</h1>
+        </header>
+
+        <div id="chat-window">
+            <div class="chat-bubble ai-bubble">
+                Halo! Tanyakan apa saja tentang fisika. Anda juga bisa melampirkan foto soal.
+            </div>
+        </div>
+
+        <div id="input-area">
+            <input type="file" id="file-input" accept="image/*,application/pdf,.txt,.mp3,.wav">
+            
+            <button id="attach-btn" title="Lampirkan file">📎</button>
+            
+            <input type="text" id="prompt-input" placeholder="Tanyakan soal fisika...">
+            <button id="send-btn" title="Kirim">➤</button>
+        </div>
+    </div>
+
+    <script>
+        // Opsi global untuk KaTeX
+        const katexOptions = {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false}
+            ],
+            throwOnError: false
+        };
+    
+        document.addEventListener("DOMContentLoaded", function() {
+            // Render rumus di pesan selamat datang
+            renderMathInElement(document.getElementById("chat-window"), katexOptions);
+        });
+    </script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Ambil semua elemen penting
+            const chatWindow = document.getElementById("chat-window");
+            const promptInput = document.getElementById("prompt-input");
+            const sendBtn = document.getElementById("send-btn");
+            const attachBtn = document.getElementById("attach-btn");
+            const fileInput = document.getElementById("file-input");
+
+            let selectedFile = null; // Variabel untuk menyimpan file yang dipilih
+
+            // --- FUNGSI UNTUK MENGIRIM PESAN ---
+            const handleSendMessage = async () => {
+                const promptText = promptInput.value.trim();
+                
+                // Jangan kirim jika tidak ada teks ATAU file
+                if (!promptText && !selectedFile) {
+                    return;
+                }
+
+                // 1. Tampilkan bubble pengguna
+                addMessageToChat(promptText, "user");
+                
+                // Siapkan data untuk dikirim ke API
+                const formData = new FormData();
+                formData.append("prompt", promptText);
+                if (selectedFile) {
+                    formData.append("file", selectedFile);
+                }
+
+                // 2. Kosongkan input dan reset file
+                promptInput.value = "";
+                fileInput.value = null; // Hapus file dari input
+                selectedFile = null;
+                attachBtn.style.color = ""; // Kembalikan warna tombol attach
+                
+                // 3. Tampilkan bubble "sedang berpikir..."
+                const loadingBubble = addMessageToChat("AI sedang berpikir...", "loading");
+
+                try {
+                    // 4. Kirim data ke API Backend
+                    const response = await fetch("/api/generate", {
+                        method: "POST",
+                        body: formData, // Kirim sebagai FormData (untuk file)
+                    });
+
+                    const result = await response.json();
+                    
+                    // 5. Hapus bubble "loading"
+                    chatWindow.removeChild(loadingBubble);
+
+                    if (result.success) {
+                        // 6. Tampilkan jawaban AI dan render rumusnya
+                        addMessageToChat(result.data, "ai", true);
+                    } else {
+                        // 6b. Tampilkan error jika API gagal
+                        addMessageToChat(`Error: ${result.error}`, "ai");
+                    }
+
+                } catch (error) {
+                    // 7. Tangani error jaringan (misal: server backend mati)
+                    chatWindow.removeChild(loadingBubble);
+                    addMessageToChat(`Error: Tidak bisa terhubung ke server. Pastikan server (npm start) sudah berjalan.`, "ai");
+                }
+            };
+
+            // --- FUNGSI BANTUAN UNTUK MEMBUAT BUBBLE CHAT ---
+            const addMessageToChat = (text, sender, shouldRenderMath = false) => {
+                const bubble = document.createElement("div");
+                bubble.classList.add("chat-bubble");
+                
+                if (sender === "user") {
+                    bubble.classList.add("user-bubble");
+                    bubble.textContent = text;
+                } else if (sender === "ai") {
+                    bubble.classList.add("ai-bubble");
+                    // Gunakan innerHTML agar KaTeX bisa render.
+                    // (Catatan: Ini aman karena kita percaya output dari API kita)
+                    bubble.innerHTML = text.replace(/\n/g, '<br>'); // Ganti baris baru
+                } else {
+                    bubble.classList.add("loading-bubble");
+                    bubble.textContent = text;
+                }
+                
+                chatWindow.appendChild(bubble);
+                
+                // Jika ini pesan AI, panggil KaTeX untuk render rumus
+                if (shouldRenderMath) {
+                    renderMathInElement(bubble, katexOptions);
+                }
+
+                // Scroll otomatis ke paling bawah
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+                return bubble;
+            };
+
+            // --- EVENT LISTENERS ---
+
+            // 1. Klik tombol Kirim
+            sendBtn.addEventListener("click", handleSendMessage);
+
+            // 2. Tekan "Enter" di kotak input
+            promptInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    handleSendMessage();
+                }
+            });
+
+            // 3. Klik tombol Attach "📎"
+            attachBtn.addEventListener("click", () => {
+                fileInput.click(); // Memicu input file yang tersembunyi
+            });
+
+            // 4. Saat file sudah dipilih
+            fileInput.addEventListener("change", (e) => {
+                if (e.target.files.length > 0) {
+                    selectedFile = e.target.files[0];
+                    // Beri tanda bahwa file sudah dipilih
+                    attachBtn.style.color = "var(--color-primary)"; 
+                    promptInput.placeholder = `File terpilih: ${selectedFile.name}`;
+                } else {
+                    selectedFile = null;
+                    attachBtn.style.color = "";
+                    promptInput.placeholder = "Tanyakan soal fisika...";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
